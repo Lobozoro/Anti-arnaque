@@ -1,7 +1,599 @@
-# Anti-arnaque Belgique
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f6e78" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Anti-arnaque</title>
+  <style>
+    :root {
+      --bg: #f3f7f8;
+      --surface: #ffffff;
+      --accent: #0f6e78;
+      --accent-dark: #0b4f56;
+      --accent-soft: #e6f2f3;
+      --text: #132629;
+      --muted: #4b6165;
+      --border: #d5e1e3;
+      --ok: #157347;
+      --ok-soft: #e8f6ee;
+      --warn: #9a5b00;
+      --warn-soft: #fff5e5;
+      --danger: #b42318;
+      --danger-soft: #fef3f2;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 110, 120, 0.08);
+    }
 
-Détecteur d'indices d'arnaques (SMS, e-mails, liens, captures) pour la Belgique : itsme, Bancontact/Payconiq, IBAN BE, scan/OCR et historique local.
+    * { box-sizing: border-box; }
 
-- Safeonweb : suspect@safeonweb.be
-- Card Stop : 078 170 170
-- Police / Urgences : 101
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 16px 14px 48px;
+    }
+
+    .container { max-width: 580px; margin: 0 auto; }
+    header { margin-bottom: 14px; }
+    h1 { margin: 0 0 4px; font-size: 1.6rem; letter-spacing: -0.02em; color: var(--accent-dark); }
+    .subtitle { margin: 0; font-size: 0.92rem; color: var(--muted); }
+
+    .badge-local {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title { margin: 0 0 12px; font-size: 1.08rem; font-weight: 700; color: var(--text); }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      color: var(--text);
+      background: #f9fbfc;
+    }
+
+    textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); background: #fff; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    button {
+      font-family: inherit;
+      font-size: 0.92rem;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      padding: 10px 13px;
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--accent); color: #fff; border: none; font-weight: 700; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-soft { background: var(--accent-soft); color: var(--accent-dark); border: none; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: none; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .chip {
+      font-size: 0.8rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--accent-dark);
+      font-weight: 600;
+    }
+
+    .disclaimer { margin-top: 10px; font-size: 0.82rem; color: var(--muted); }
+    .status-msg { margin-top: 8px; font-size: 0.84rem; color: var(--accent-dark); font-weight: 600; }
+
+    .preview-box {
+      margin-top: 10px;
+      display: none;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      background: #f9fbfc;
+    }
+    .preview-box img { width: 68px; height: 68px; object-fit: cover; border-radius: 8px; }
+
+    .progress-wrap { display: none; margin-top: 8px; background: var(--border); height: 7px; border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: var(--accent); transition: width 0.2s ease; }
+
+    .camera-modal {
+      position: fixed;
+      inset: 0;
+      background: #0b1416;
+      z-index: 999;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      color: #fff;
+    }
+    .camera-modal.open { display: flex; }
+    .camera-stage { position: relative; flex: 1; border-radius: 16px; overflow: hidden; background: #000; margin: 12px 0; }
+    video { width: 100%; height: 100%; object-fit: cover; }
+    .scan-frame {
+      position: absolute;
+      inset: 14%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 14px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+
+    .verdict { display: none; margin-top: 12px; border-radius: 14px; padding: 14px; border: 1px solid var(--border); }
+    .verdict.ok { background: var(--ok-soft); border-color: #b7e4c7; color: var(--ok); }
+    .verdict.warn { background: var(--warn-soft); border-color: #f3d098; color: var(--warn); }
+    .verdict.danger { background: var(--danger-soft); border-color: #f5c2be; color: var(--danger); }
+    .verdict-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 1.02rem; }
+    .meter { height: 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.12); overflow: hidden; margin: 8px 0 10px; }
+    .meter > div { height: 100%; width: 0%; background: currentColor; transition: width 0.25s ease; }
+    .signals { margin: 0; padding-left: 18px; font-size: 0.9rem; color: var(--text); }
+
+    details { border-top: 1px solid var(--border); padding: 11px 0; }
+    details:first-of-type { border-top: none; padding-top: 2px; }
+    summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    summary::-webkit-details-marker { display: none; }
+    .detail-body { margin-top: 6px; font-size: 0.89rem; color: var(--muted); }
+
+    .progress-text { font-size: 0.92rem; font-weight: 700; color: var(--accent-dark); margin-bottom: 8px; }
+    .check-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--border); cursor: pointer; font-size: 0.93rem; }
+    .check-item:first-of-type { border-top: none; }
+    .check-item input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); }
+
+    .history-item { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 0.86rem; }
+    .history-item:first-of-type { border-top: none; }
+    .emergency ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 0.93rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Anti-arnaque</h1>
+      <p class="subtitle">Vérifiez un message suspect, un lien ou une capture en local.</p>
+      <div class="badge-local">● Analyse locale • Belgique</div>
+    </header>
+
+    <section class="card">
+      <h2 class="card-title">Vérifier un message ou un lien</h2>
+      <textarea id="messageInput" placeholder="Collez ici le SMS, l'e-mail ou le lien. Ne cliquez pas dessus."></textarea>
+
+      <div class="toolbar">
+        <button type="button" class="btn-primary" id="pasteVerifyBtn">Coller &amp; vérifier</button>
+        <button type="button" class="btn-soft" id="verifyBtn">Vérifier</button>
+        <button type="button" class="btn-soft" id="openCamBtn">Caméra &amp; scanner</button>
+        <button type="button" id="importImgBtn">Importer capture</button>
+        <button type="button" class="btn-danger" id="clearBtn" style="display:none;">Effacer</button>
+        <input type="file" id="imgInput" accept="image/*" hidden />
+      </div>
+
+      <div class="chips">
+        <button type="button" class="chip" data-sample="colis">Exemple : Faux colis</button>
+        <button type="button" class="chip" data-sample="banque">Exemple : Fausse banque</button>
+        <button type="button" class="chip" data-sample="lien">Exemple : Lien raccourci</button>
+      </div>
+
+      <div class="progress-wrap" id="ocrProgressWrap">
+        <div class="progress-bar" id="ocrProgressBar"></div>
+      </div>
+      <div class="status-msg" id="statusMsg" role="status" aria-live="polite"></div>
+
+      <div class="preview-box" id="previewBox">
+        <img id="previewImg" alt="Aperçu de la capture" />
+        <div style="font-size:0.84rem; color:var(--muted);">
+          <strong>Capture chargée</strong> — Vérifiez l'OCR (ex. <code>0</code>/<code>O</code>, points) avant de vous fier au verdict.
+        </div>
+      </div>
+
+      <div class="verdict" id="verdictBox">
+        <div class="verdict-head">
+          <span id="verdictLabel">Risque</span>
+          <span id="verdictScore">0/100</span>
+        </div>
+        <div class="meter"><div id="verdictBar"></div></div>
+        <ul class="signals" id="verdictSignals"></ul>
+      </div>
+
+      <p class="disclaimer">
+        Le texte reste sur votre appareil. Cette analyse repère des indices courants et peut se tromper : elle ne garantit jamais qu'un message est sûr.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Historique local récent</h2>
+      <div id="historyList" class="detail-body">Aucune analyse enregistrée.</div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Les arnaques en détail</h2>
+      <details>
+        <summary>Faux sites (boutiques, banques, services publics) <span>▸</span></summary>
+        <div class="detail-body">Copies d'URL ou fautes subtiles pour voler vos identifiants ou votre carte. Passez toujours par vos favoris.</div>
+      </details>
+      <details>
+        <summary>Hameçonnage (faux e-mail ou SMS) <span>▸</span></summary>
+        <div class="detail-body">Fausse urgence (colis bloqué, amende, compte suspendu). Ne cliquez pas sur le lien du message.</div>
+      </details>
+      <details>
+        <summary>Faux employé de banque au téléphone <span>▸</span></summary>
+        <div class="detail-body">Demande de transfert vers un « compte sécurisé » ou validation d'un code. Raccrochez et appelez le numéro officiel.</div>
+      </details>
+      <details>
+        <summary>Faux proche (« nouveau numéro ») <span>▸</span></summary>
+        <div class="detail-body">Message demandant de l'argent ou un paiement urgent. Appelez votre proche sur son ancien numéro.</div>
+      </details>
+      <details>
+        <summary>Fausse assistance informatique <span>▸</span></summary>
+        <div class="detail-body">Pop-up ou appel prétendant que votre appareil est infecté. N'installez pas d'outil de prise en main à distance.</div>
+      </details>
+      <details>
+        <summary>Faux investissement <span>▸</span></summary>
+        <div class="detail-body">Promesses de gains rapides ou garantis (crypto, trading). Vérifiez auprès de la FSMA en Belgique.</div>
+      </details>
+      <details>
+        <summary>Fraude sur les sites de petites annonces <span>▸</span></summary>
+        <div class="detail-body">Faux acheteur envoyant un livreur fictif ou un lien de paiement piégé. Restez sur la messagerie officielle.</div>
+      </details>
+      <details>
+        <summary>Arnaque sentimentale <span>▸</span></summary>
+        <div class="detail-body">Attachement rapide suivi de demandes d'argent ou de justificatifs sensibles.</div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Mes protections</h2>
+      <div class="progress-text" id="protProgress">0 sur 7 en place</div>
+      <div id="protList"></div>
+      <p class="disclaimer">Cochez vous-même : l'application ne peut pas inspecter votre téléphone.</p>
+    </section>
+
+    <section class="card emergency">
+      <h2 class="card-title">Je pense être victime</h2>
+      <ol>
+        <li>Appelez votre banque. Pour bloquer une carte : <strong>Card Stop 078 170 170</strong>.</li>
+        <li>Changez vos mots de passe, d'abord celui de la messagerie.</li>
+        <li>Portez plainte à la police.</li>
+        <li>Transférez le message à <strong>suspect@safeonweb.be</strong>.</li>
+      </ol>
+      <p class="disclaimer">Numéros valables en Belgique.</p>
+    </section>
+  </div>
+
+  <div class="camera-modal" id="cameraModal" aria-modal="true" role="dialog">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong>Scanner caméra &amp; QR</strong>
+      <button type="button" id="closeCamBtn">Fermer</button>
+    </div>
+    <div class="camera-stage">
+      <video id="cameraVideo" playsinline autoplay muted></video>
+      <div class="scan-frame"></div>
+    </div>
+    <div class="toolbar" style="justify-content:center;">
+      <button type="button" class="btn-primary" id="captureBtn">Capturer &amp; analyser</button>
+      <button type="button" id="switchCamBtn">Caméra avant/arrière</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const SAMPLES = {
+      colis: "bpost : Votre colis #BE8841 est bloqué en douane. Réglez 2,99 € ici : https://bpost-suivi-colis.example/pay",
+      banque: "URGENT Sécurité : votre carte sera suspendue dans 2h. Confirmez votre code OTP sur http://bit.ly/verif-compte",
+      lien: "Facture impayée SPF Finances. Consultez le dossier via https://tinyurl.com/dossier-be avant majoration."
+    };
+
+    const PROTECTIONS = [
+      "Mot de passe différent pour chaque compte",
+      "Double authentification sur ma messagerie",
+      "Double authentification sur mes réseaux sociaux",
+      "Téléphone et ordinateur à jour",
+      "Écran verrouillé par un code",
+      "Sauvegarde de mes fichiers importants",
+      "Numéro Card Stop noté"
+    ];
+
+    const PROT_KEY = "anti_arnaque_prot_v1";
+    const HIST_KEY = "anti_arnaque_hist_v1";
+
+    let camStream = null;
+    let facingMode = "environment";
+    let qrTimer = null;
+
+    function nowTime() {
+      const d = new Date();
+      return d.toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function updateClearVisibility() {
+      $("clearBtn").style.display = $("messageInput").value.trim() ? "inline-block" : "none";
+    }
+
+    function analyzeText(raw, recordHistory = true) {
+      const text = String(raw || "").trim();
+      updateClearVisibility();
+      if (!text) {
+        $("verdictBox").style.display = "none";
+        return;
+      }
+
+      let score = 0;
+      const signals = [];
+      const lower = text.toLowerCase();
+
+      if (/https?:\/\/\S+/i.test(text)) { score += 20; signals.push("Présence d'un lien externe dans le message."); }
+      if (/(bit\.ly|tinyurl\.com|t\.co|goo\.gl|ow\.ly|rb\.gy|cutt\.ly)/i.test(lower)) { score += 30; signals.push("Lien raccourci masquant la destination réelle."); }
+      if (/(urgent|immédiat|suspendu|bloqué|dernière chance|amende|douane|otp|code secret|cvv)/i.test(lower)) { score += 25; signals.push("Langage d'urgence ou demande d'information sensible."); }
+      if (/(bpost|itsme|ing|belfius|kbc|bnpparibas|fortis|tax-on-web|myminfin)/i.test(lower) && /https?:\/\//i.test(text)) { score += 20; signals.push("Marque ou service belge cité avec un lien à vérifier."); }
+      if (/xn--/i.test(lower)) { score += 25; signals.push("Domaine punycode (risque d'imitation visuelle)."); }
+      if (/(virement|crypto|rendement garanti|compte sécurisé)/i.test(lower)) { score += 20; signals.push("Mention financière à haut risque."); }
+
+      score = Math.min(100, score);
+
+      const box = $("verdictBox");
+      box.className = "verdict " + (score >= 55 ? "danger" : score >= 25 ? "warn" : "ok");
+      box.style.display = "block";
+
+      $("verdictLabel").textContent = score >= 55 ? "Risque élevé" : score >= 25 ? "Message suspect" : "Peu d'indices détectés";
+      $("verdictScore").textContent = `${score}/100`;
+      $("verdictBar").style.width = `${score}%`;
+
+      $("verdictSignals").innerHTML = (signals.length
+        ? signals
+        : ["Aucun motif d'arnaque évident repéré, restez prudent si un lien est présent."]
+      ).map((s) => `<li>${s}</li>`).join("");
+
+      if (recordHistory) {
+        const hist = JSON.parse(localStorage.getItem(HIST_KEY) || "[]");
+        hist.unshift({ time: nowTime(), score, excerpt: text.slice(0, 70) });
+        localStorage.setItem(HIST_KEY, JSON.stringify(hist.slice(0, 8)));
+        renderHistory();
+      }
+    }
+
+    function renderHistory() {
+      const hist = JSON.parse(localStorage.getItem(HIST_KEY) || "[]");
+      if (!hist.length) {
+        $("historyList").textContent = "Aucune analyse enregistrée.";
+        return;
+      }
+      $("historyList").innerHTML = hist.map((h) => `
+        <div class="history-item">
+          <span><strong>${h.time}</strong> · ${h.excerpt.replace(/</g, "&lt;")}</span>
+          <strong>${h.score}/100</strong>
+        </div>
+      `).join("");
+    }
+
+    async function runOcrOnBlob(blob) {
+      const url = URL.createObjectURL(blob);
+      $("previewImg").src = url;
+      $("previewBox").style.display = "flex";
+      $("ocrProgressWrap").style.display = "block";
+      $("ocrProgressBar").style.width = "5%";
+      $("statusMsg").textContent = "Lecture locale de l'image en cours…";
+
+      try {
+        if ("BarcodeDetector" in window) {
+          try {
+            const bitmap = await createImageBitmap(blob);
+            const detector = new BarcodeDetector({ formats: ["qr_code"] });
+            const codes = await detector.detect(bitmap);
+            if (codes && codes.length) {
+              const qrText = codes.map((c) => c.rawValue).filter(Boolean).join("\n");
+              if (qrText) {
+                $("messageInput").value = qrText;
+                $("statusMsg").textContent = "QR code détecté localement.";
+                $("ocrProgressWrap").style.display = "none";
+                analyzeText(qrText);
+                return;
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (!window.Tesseract) {
+          $("statusMsg").textContent = "OCR indisponible hors ligne sans le script Tesseract.";
+          return;
+        }
+
+        const result = await Tesseract.recognize(blob, "fra", {
+          logger: (m) => {
+            if (m.status === "recognizing text" && typeof m.progress === "number") {
+              $("ocrProgressBar").style.width = `${Math.round(m.progress * 100)}%`;
+            }
+          }
+        });
+
+        const extracted = (result?.data?.text || "").trim();
+        $("messageInput").value = extracted;
+        if (extracted) {
+          $("statusMsg").textContent = "Texte extrait localement. Vérifiez-le avant de faire confiance.";
+          analyzeText(extracted);
+        } else {
+          $("statusMsg").textContent = "Aucun texte lisible détecté.";
+        }
+      } catch (err) {
+        $("statusMsg").textContent = "Erreur lors de la lecture de l'image.";
+      } finally {
+        setTimeout(() => { $("ocrProgressWrap").style.display = "none"; }, 600);
+      }
+    }
+
+    async function openCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        $("statusMsg").textContent = "Caméra non disponible ici. Utilisez « Importer capture ».";
+        return;
+      }
+      stopCamera();
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false });
+        $("cameraVideo").srcObject = camStream;
+        $("cameraModal").classList.add("open");
+
+        if ("BarcodeDetector" in window) {
+          const detector = new BarcodeDetector({ formats: ["qr_code"] });
+          qrTimer = setInterval(async () => {
+            const video = $("cameraVideo");
+            if (video.readyState < 2) return;
+            try {
+              const codes = await detector.detect(video);
+              if (codes && codes.length && codes[0].rawValue) {
+                const val = codes[0].rawValue;
+                stopCamera();
+                $("messageInput").value = val;
+                $("statusMsg").textContent = "QR code scanné en direct.";
+                analyzeText(val);
+              }
+            } catch (_) {}
+          }, 600);
+        }
+      } catch (_) {
+        $("statusMsg").textContent = "Accès caméra refusé. Utilisez « Importer capture ».";
+      }
+    }
+
+    function stopCamera() {
+      if (qrTimer) { clearInterval(qrTimer); qrTimer = null; }
+      if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
+      $("cameraModal").classList.remove("open");
+    }
+
+    $("pasteVerifyBtn").addEventListener("click", async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          $("messageInput").value = text;
+          $("statusMsg").textContent = "Collé depuis le presse-papiers.";
+          analyzeText(text);
+        } else {
+          $("statusMsg").textContent = "Presse-papiers vide.";
+        }
+      } catch (_) {
+        $("statusMsg").textContent = "Collez manuellement dans la zone (Ctrl/Cmd+V ou appui long).";
+        $("messageInput").focus();
+      }
+    });
+
+    $("messageInput").addEventListener("paste", () => { setTimeout(() => analyzeText($("messageInput").value), 150); });
+    $("messageInput").addEventListener("input", updateClearVisibility);
+    $("verifyBtn").addEventListener("click", () => analyzeText($("messageInput").value));
+
+    $("clearBtn").addEventListener("click", () => {
+      $("messageInput").value = "";
+      $("verdictBox").style.display = "none";
+      $("previewBox").style.display = "none";
+      $("statusMsg").textContent = "";
+      updateClearVisibility();
+    });
+
+    document.querySelectorAll(".chip[data-sample]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const txt = SAMPLES[btn.dataset.sample] || "";
+        $("messageInput").value = txt;
+        $("statusMsg").textContent = "Exemple chargé.";
+        analyzeText(txt);
+      });
+    });
+
+    $("importImgBtn").addEventListener("click", () => $("imgInput").click());
+    $("imgInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (file) runOcrOnBlob(file);
+    });
+
+    $("openCamBtn").addEventListener("click", openCamera);
+    $("closeCamBtn").addEventListener("click", stopCamera);
+    $("switchCamBtn").addEventListener("click", () => { facingMode = facingMode === "environment" ? "user" : "environment"; openCamera(); });
+
+    $("captureBtn").addEventListener("click", () => {
+      const video = $("cameraVideo");
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth || 1280;
+      canvas.height = video.videoHeight || 720;
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+      stopCamera();
+      canvas.toBlob((blob) => { if (blob) runOcrOnBlob(blob); }, "image/jpeg", 0.9);
+    });
+
+    function renderProtections() {
+      const saved = JSON.parse(localStorage.getItem(PROT_KEY) || "[]");
+      $("protList").innerHTML = PROTECTIONS.map((label, i) => `
+        <label class="check-item">
+          <input type="checkbox" data-idx="${i}" ${saved.includes(i) ? "checked" : ""} />
+          <span>${label}</span>
+        </label>
+      `).join("");
+
+      const updateCount = () => {
+        const checked = [...$("protList").querySelectorAll("input:checked")].map((el) => Number(el.dataset.idx));
+        localStorage.setItem(PROT_KEY, JSON.stringify(checked));
+        $("protProgress").textContent = `${checked.length} sur ${PROTECTIONS.length} en place`;
+      };
+
+      $("protList").querySelectorAll("input").forEach((el) => el.addEventListener("change", updateCount));
+      updateCount();
+    }
+
+    renderProtections();
+    renderHistory();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const shared = [params.get("title"), params.get("text"), params.get("url")]
+        .filter(Boolean)
+        .join("\n")
+        .trim();
+
+      if (shared && typeof analyzeText === "function") {
+        const input = document.getElementById("messageInput");
+        if (input) {
+          input.value = shared;
+          analyzeText(shared);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
