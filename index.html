@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f6e78" />
+  <title>Anti-arnaque Belgique — Audit Forensique Unifié</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./1798487811281.png" />
+  <link rel="apple-touch-icon" href="./1798487811281.png" />
+  <style>
+    :root {
+      --bg: #f3f7f8;
+      --card: #ffffff;
+      --primary: #0f6e78;
+      --primary-dark: #0a5159;
+      --secondary: #e2ecef;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container { max-width: 880px; margin: 0 auto; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    header { margin-bottom: 14px; }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+    .brand img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); background: #fff; }
+    h1 { margin: 0; font-size: 1.55rem; color: var(--text); }
+    .subtitle { margin: 4px 0 10px; color: var(--muted); font-size: 0.93rem; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--secondary);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+    h2 { margin: 0 0 10px; font-size: 1.12rem; }
+
+    textarea {
+      width: 100%;
+      min-height: 124px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+      background: #f8fafc;
+      color: var(--text);
+    }
+    textarea:focus { outline: 2px solid var(--primary); border-color: var(--primary); background: #fff; }
+
+    .drop-zone {
+      display: block;
+      margin-top: 12px;
+      padding: 15px;
+      border: 2px dashed var(--primary);
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      transition: background 0.15s ease;
+    }
+    .drop-zone.dragover { background: #dcecef; }
+
+    .sr-file-input { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0.001; }
+
+    .options-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .options-bar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button, .btn-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary { background: var(--secondary); color: var(--text); }
+    .btn-secondary:hover { background: #d5e3e7; }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .preview-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .preview-card img {
+      width: 100%;
+      height: 106px;
+      object-fit: cover;
+      border-radius: 6px;
+      cursor: zoom-in;
+      background: #e2e8f0;
+    }
+    .preview-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .preview-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 90vh; border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+    .lightbox-close {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 700;
+    }
+
+    #liste-fichiers { margin: 12px 0 0; padding: 0; list-style: none; font-size: 0.88rem; }
+    #liste-fichiers li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      margin-bottom: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      gap: 8px;
+    }
+    #liste-fichiers .file-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    #liste-fichiers .file-thumb { width: 34px; height: 34px; object-fit: cover; border-radius: 5px; border: 1px solid var(--border); cursor: zoom-in; flex-shrink: 0; }
+    #liste-fichiers .file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .remove-btn {
+      padding: 2px 8px;
+      font-size: 0.85rem;
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .status-text { margin-top: 10px; font-size: 0.85rem; color: var(--primary-dark); font-weight: 500; display: none; }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: var(--secondary);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+      display: none;
+    }
+    .progress-bar { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s ease; }
+
+    .result-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      display: none;
+    }
+    .result-box.danger { background: var(--danger-bg); border-color: #fecaca; color: var(--danger); }
+    .result-box.warn { background: var(--warn-bg); border-color: #fde68a; color: var(--warn); }
+    .result-box.ok { background: var(--ok-bg); border-color: #bbf7d0; color: var(--ok); }
+
+    .score-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: rgba(15, 23, 42, 0.08); color: inherit; }
+
+    .sub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 10px; font-size: 0.82rem; }
+    .sub-card { background: rgba(255, 255, 255, 0.78); border: 1px solid rgba(15, 23, 42, 0.12); border-radius: 8px; padding: 8px 10px; color: var(--text); }
+
+    .artifact-box {
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      border-radius: 8px;
+      padding: 10px;
+      color: var(--text);
+      font-size: 0.82rem;
+    }
+    .artifact-box ul { margin: 4px 0 0; padding-left: 18px; word-break: break-word; }
+
+    .corr-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--warn-bg);
+      border: 1px solid #fde68a;
+      color: var(--warn);
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .table-wrap { overflow-x: auto; margin-top: 12px; display: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; background: #fff; }
+    th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; }
+    th { background: var(--secondary); font-weight: 700; }
+
+    #resultat-log {
+      margin-top: 12px;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .note { margin: 12px 0 0; font-size: 0.82rem; color: var(--muted); }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <section class="card">
+      <header>
+        <div class="brand">
+          <img src="./1798487811281.png" alt="Logo Anti-arnaque" />
+          <h1>Anti-arnaque</h1>
+        </div>
+        <p class="subtitle">Audit forensique unifié : texte, lien, aperçu &amp; OCR de captures, .eml, .pdf, .zip, .docx, .xlsx &amp; corrélation croisée.</p>
+        <span class="badge"><span class="dot"></span> Audit unifié local • Belgique • PWA</span>
+      </header>
+
+      <div class="divider"></div>
+
+      <h2>Vérifier (message, lien, capture ou lot de fichiers)</h2>
+      <textarea id="input-texte" placeholder="Collez ici le SMS, l'e-mail, les en-têtes bruts ou le lien (optionnel si vous ajoutez des fichiers). Ne cliquez pas dessus."></textarea>
+
+      <label for="file-input" id="drop-zone" class="drop-zone">
+        <strong>Ajouter des fichiers</strong> ou glisser-déposer ici (<code>.eml</code>, <code>.pdf</code>, <code>.zip</code>, <code>.docx</code>, <code>.xlsx</code>, <code>.txt</code>, <code>.csv</code>, <code>.json</code>, <code>.html</code>, captures/images)
+      </label>
+      <input id="file-input" type="file" multiple accept=".eml,.txt,.csv,.json,.html,.htm,.pdf,.zip,.docx,.xlsx,image/*" class="sr-file-input" />
+
+      <div id="apercu-captures" class="preview-grid"></div>
+      <ul id="liste-fichiers"></ul>
+
+      <div class="options-bar">
+        <label><input type="checkbox" id="opt-ocr-pdf" checked /> OCR auto sur PDF scannés</label>
+        <label><input type="checkbox" id="opt-mime-decode" checked /> Décodage MIME (QP / Base64 / HTML)</label>
+        <label><input type="checkbox" id="opt-dns-check" /> Vérification DNS MX live (optionnel)</label>
+      </div>
+
+      <div class="actions">
+        <button id="btn-coller" type="button" class="btn-primary">Coller &amp; vérifier</button>
+        <button id="btn-verifier" type="button" class="btn-secondary">Vérifier tout</button>
+        <label for="input-capture" class="btn-label btn-secondary">OCR dans le texte</label>
+        <input id="input-capture" type="file" accept="image/*" class="sr-file-input" />
+        <button id="btn-exporter-json" type="button" class="btn-outline">Export JSON</button>
+        <button id="btn-exporter-csv" type="button" class="btn-outline">Export CSV</button>
+        <button id="btn-vider" type="button" class="btn-outline">Vider</button>
+      </div>
+
+      <div id="status-box" class="status-text"></div>
+      <div id="progress-wrap" class="progress-wrap"><div id="progress-bar" class="progress-bar"></div></div>
+
+      <div id="resultat-principal" class="result-box"></div>
+      <div id="corr-box" class="corr-box"></div>
+
+      <div id="table-wrap" class="table-wrap">
+        <table id="table-audit">
+          <thead>
+            <tr>
+              <th>Source</th>
+              <th>Verdict</th>
+              <th>Score</th>
+              <th>IBAN / BCE</th>
+              <th>Domaines</th>
+              <th>Alertes clés</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <pre id="resultat-log"></pre>
+      <p class="note">Traitement 100 % local sur votre appareil (sauf téléchargement initial des workers OCR/PDF/JSZip et option DNS MX live si cochée).</p>
+    </section>
+  </div>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Aperçu de la capture">
+    <button id="lightbox-close" type="button" class="lightbox-close">Fermer ×</button>
+    <img id="lightbox-img" alt="Capture agrandie" />
+  </div>
+
+  <script>
+    (() => {
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const sharedUrl = params.get("url") || params.get("text");
+
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightbox-img");
+      const lightboxClose = document.getElementById("lightbox-close");
+      function ouvrirLightbox(src) { lightboxImg.src = src; lightbox.classList.add("open"); }
+      function fermerLightbox() { lightbox.classList.remove("open"); lightboxImg.src = ""; }
+      lightboxClose.addEventListener("click", fermerLightbox);
+      lightbox.addEventListener("click", (e) => { if (e.target === lightbox) fermerLightbox(); });
+
+      const CONFUSABLES = {
+        "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x", "і": "i", "ј": "j", "ѕ": "s", "ԁ": "d", "ɡ": "g", "հ": "h",
+        "ο": "o", "α": "a", "ε": "e", "ι": "i", "κ": "k", "ν": "v", "τ": "t", "υ": "u", "ρ": "p",
+        "０": "0", "１": "1", "２": "2", "３": "3", "４": "4", "５": "5", "６": "6", "７": "7", "８": "8", "９": "9",
+        "．": ".", "／": "/", "‐": "-", "‑": "-", "–": "-", "—": "-", "∶": ":", "？": "?"
+      };
+
+      function normaliserTexte(texte) {
+        const raw = texte || "";
+        const cleaned = raw.normalize("NFKC").replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, "");
+        let deconf = "";
+        for (const ch of cleaned) deconf += CONFUSABLES[ch] || ch;
+        return { deconf, hadInvisible: cleaned !== raw, hadHomoglyph: deconf !== cleaned };
+      }
+
+      function decodeQuotedPrintable(str) {
+        return str.replace(/=\r?\n/g, "").replace(/=([0-9A-F]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+      }
+      function decodeBase64Utf8(str) {
+        try {
+          const clean = str.replace(/[^A-Za-z0-9+/=]/g, "");
+          if (clean.length < 8) return str;
+          const bin = atob(clean);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+        } catch { return str; }
+      }
+      function stripHtml(html) {
+        return html
+          .replace(/<style[\s\S]*?<\/style>/gi, " ")
+          .replace(/<script[\s\S]*?<\/script>/gi, " ")
+          .replace(/<[^>]+>/g, " ")
+          .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">")
+          .replace(/\s+/g, " ").trim();
+      }
+
+      function validerIbanMod97(ibanRaw) {
+        const iban = (ibanRaw || "").replace(/[^A-Z0-9]/gi, "").toUpperCase();
+        if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(iban)) return { valide: false, iban, raison: "Format invalide" };
+        if (iban.startsWith("BE") && iban.length !== 16) return { valide: false, iban, raison: "Longueur BE != 16" };
+        const rearranged = iban.slice(4) + iban.slice(0, 4);
+        let digits = "";
+        for (const ch of rearranged) digits += /[A-Z]/.test(ch) ? String(ch.charCodeAt(0) - 55) : ch;
+        let rem = 0;
+        for (let i = 0; i < digits.length; i += 7) rem = Number(String(rem) + digits.slice(i, i + 7)) % 97;
+        return { valide: rem === 1, iban, pays: iban.slice(0, 2) };
+      }
+
+      function extraireEtValiderBce(texte) {
+        const matches = [...(texte || "").matchAll(/\b(?:BE\s*)?0?([0-9]{3}[.\s]?[0-9]{3}[.\s]?[0-9]{3})\b/gi)];
+        const out = [];
+        for (const m of matches) {
+          const digits = m[1].replace(/\D/g, "");
+          if (digits.length !== 9) continue;
+          const base = Number(digits.slice(0, 7));
+          const check = Number(digits.slice(7, 9));
+          out.push({ raw: m[0].trim(), digits, valide: (97 - (base % 97)) === check });
+        }
+        return out;
+      }
+
+      function extraireBic(texte) {
+        return [...new Set((texte || "").match(/\b[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}(?:[A-Z0-9]{3})?\b/g) || [])];
+      }
+
+      function extraireTelephones(texte) {
+        return [...new Set((texte || "").match(/(?:\+|00)?\d[\d\s().-]{7,15}\d/g) || [])]
+          .map(t => t.trim()).filter(t => t.replace(/\D/g, "").length >= 8 && t.replace(/\D/g, "").length <= 15);
+      }
+
+      function levenshtein(a, b) {
+        const m = a.length, n = b.length;
+        const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+        for (let i = 0; i <= m; i++) dp[i][0] = i;
+        for (let j = 0; j <= n; j++) dp[0][j] = j;
+        for (let i = 1; i <= m; i++) {
+          for (let j = 1; j <= n; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+          }
+        }
+        return dp[m][n];
+      }
+
+      const DOMAINES_OFFICIELS_BE = [
+        "bpost.be", "belfius.be", "ing.be", "bnpparibasfortis.be", "hello-bank.be",
+        "kbc.be", "cbc.be", "argenta.be", "proximus.be", "orange.be", "telenet.be",
+        "belgium.be", "myminfin.be", "financien.belgium.be", "itsme.be", "csam.be",
+        "police.be", "ecops.be", "safeonweb.be", "febelfin.be", "edf-luminus.be", "engie.be"
+      ];
+
+      function auditerUrls(texte) {
+        const urls = [...new Set((texte || "").match(/https?:\/\/[^\s<>"')\]]+/gi) || [])];
+        const raccourcisseurs = ["bit.ly", "tinyurl.com", "t.co", "rb.gy", "shorturl.at", "cutt.ly", "ow.ly", "is.gd", "goo.gl", "lnkd.in"];
+        const tldRisque = ["xyz", "top", "tk", "ml", "ga", "cf", "info", "click", "icu", "shop", "live", "rest", "cfd", "loan", "work", "zip", "mov", "team"];
+        const hosts = [], details = [];
+        let score = 0;
+
+        for (const rawUrl of urls) {
+          let parsed;
+          try { parsed = new URL(rawUrl); } catch { details.push(`URL malformée : ${rawUrl}`); score += 2; continue; }
+          const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+          hosts.push(host);
+          const flags = [];
+
+          if (/^[0-9.]+$/.test(host)) { flags.push("IP directe"); score += 4; }
+          if (host.includes("xn--")) { flags.push("Punycode/IDN"); score += 4; }
+          if (parsed.username || parsed.password) { flags.push("identifiants URL"); score += 4; }
+          if (rawUrl.includes("@")) { flags.push("@ trompeur"); score += 3; }
+          if (raccourcisseurs.some(r => host === r || host.endsWith("." + r))) { flags.push("raccourcisseur"); score += 3; }
+          const tld = host.split(".").pop();
+          if (tldRisque.includes(tld)) { flags.push(`TLD .${tld}`); score += 2; }
+          if ((host.match(/\./g) || []).length >= 3) { flags.push("sous-domaines multiples"); score += 2; }
+          if (parsed.protocol !== "https:") { flags.push("non-HTTPS"); score += 2; }
+          if (/[0-9]{4,}/.test(host)) { flags.push("chiffres suspects"); score += 1; }
+
+          const isOfficiel = DOMAINES_OFFICIELS_BE.some(d => host === d || host.endsWith("." + d));
+          if (!isOfficiel) {
+            const typo = DOMAINES_OFFICIELS_BE.find(d => { const dist = levenshtein(host, d); return dist > 0 && dist <= 2; });
+            if (typo) { flags.push(`typosquatting proche de ${typo}`); score += 4; }
+            const marque = DOMAINES_OFFICIELS_BE.find(d => {
+              const racine = d.split(".")[0];
+              return racine.length >= 4 && (host.includes(racine) || texte.toLowerCase().includes(racine));
+            });
+            if (marque) { flags.push(`usurpation potentielle ${marque}`); score += 4; }
+          }
+          details.push(`${host}${flags.length ? " [" + flags.join(", ") + "]" : " [OK syntaxe]"}`);
+        }
+        return { urls, hosts: [...new Set(hosts)], details, score };
+      }
+
+      function auditerHeadersEml(raw) {
+        const headersPart = (raw || "").split(/\r?\n\r?\n/)[0] || "";
+        const unfold = headersPart.replace(/\r?\n[ \t]+/g, " ");
+        const getHeader = (name) => (unfold.match(new RegExp("^" + name + ":\\s*(.*)$", "mi")) || [])[1]?.trim() || "";
+        const from = getHeader("From"), replyTo = getHeader("Reply-To"), returnPath = getHeader("Return-Path");
+        const auth = getHeader("Authentication-Results"), receivedSpf = getHeader("Received-SPF"), dkim = getHeader("DKIM-Signature");
+        const receivedCount = (unfold.match(/^Received:/gmi) || []).length;
+        const flags = []; let score = 0;
+        const dom = (s) => ((s.match(/@([a-z0-9.-]+)/i) || [])[1] || "").toLowerCase();
+        const fDom = dom(from), rDom = dom(replyTo), rpDom = dom(returnPath);
+
+        if (rDom && fDom && rDom !== fDom) { flags.push(`Reply-To (${rDom}) ≠ From (${fDom})`); score += 3; }
+        if (rpDom && fDom && rpDom !== fDom) { flags.push(`Return-Path (${rpDom}) ≠ From (${fDom})`); score += 2; }
+        if (/spf=(fail|softfail)/i.test(auth) || /fail/i.test(receivedSpf)) { flags.push("SPF FAIL"); score += 4; }
+        if (/dkim=(fail|none)/i.test(auth) || (!dkim && fDom)) { flags.push(dkim ? "DKIM FAIL" : "sans DKIM"); score += 2; }
+        if (/dmarc=(fail|quarantine)/i.test(auth)) { flags.push("DMARC FAIL"); score += 4; }
+        if (receivedCount === 0 && fDom) { flags.push("aucun saut Received"); score += 2; }
+
+        const dispDom = dom(from.replace(/<.*>/, ""));
+        if (dispDom && fDom && dispDom !== fDom) { flags.push(`affichage (${dispDom}) ≠ adresse (${fDom})`); score += 4; }
+
+        const attachments = [...(raw.matchAll(/filename\*?=["']?([^"';\r\n]+)/gi) || [])].map(m => m[1].trim());
+        const dangerousAtt = attachments.filter(a => /\.(exe|scr|bat|cmd|vbs|js|jse|ps1|hta|iso|img|lnk|zip|rar|7z)$/i.test(a));
+        if (dangerousAtt.length) { flags.push(`PJ risquées : ${dangerousAtt.join(", ")}`); score += 4; }
+        return { flags, score };
+      }
+
+      async function verifierDomainesLive(hosts) {
+        const out = [];
+        for (const h of hosts.slice(0, 5)) {
+          try {
+            const resp = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(h)}&type=MX`, { signal: AbortSignal.timeout(4000) });
+            const json = await resp.json();
+            out.push(`${h}: MX=${Array.isArray(json.Answer) && json.Answer.length ? "oui" : "non"}`);
+          } catch { out.push(`${h}: DNS indisponible`); }
+        }
+        return out;
+      }
+
+      async function auditerContenu(texte, options = {}) {
+        if (!texte || !texte.trim()) {
+          return { niveau: "ok", score: 0, titre: "Aucun contenu", details: [], axes: { social: 0, urls: 0, finance: 0, auth: 0 }, artifacts: { hosts: [], ibans: [], bces: [], bics: [], phones: [] } };
+        }
+        const { deconf, hadInvisible, hadHomoglyph } = normaliserTexte(texte);
+        const alertes = [];
+        let scoreSocial = 0, scoreFinance = 0, scoreAuth = 0;
+
+        if (hadInvisible) { alertes.push("Caractères invisibles Unicode"); scoreAuth += 2; }
+        if (hadHomoglyph) { alertes.push("Homoglyphes / confusables"); scoreAuth += 4; }
+
+        const regles = [
+          { regex: /\b(urgent|immédiatement|dernière chance|sous 24h|48h|suspendu|bloqué|restreint|mise en demeure|huissier|saisie)\b/i, label: "Pression temporelle / menace", pts: 2, axe: "social" },
+          { regex: /\b(mot de passe|code pin|digipass|itsme|carte bancaire|cvv|3d.?secure|iban|virement instantané|token|otp)\b/i, label: "Secrets / moyens de paiement", pts: 4, axe: "finance" },
+          { regex: /\b(colis|livraison|frais de douane|bpost|dpd|postnl|mondial relay|dhl|ups)\b/i, label: "Logistique / douane", pts: 1, axe: "social" },
+          { regex: /\b(remboursement|amende|spf finances|myminfin|tax-on-web|impôt|gain|loterie|crypto|wallet|connecter.*portefeuille)\b/i, label: "Appât financier / crypto / fausse autorité", pts: 2, axe: "social" },
+          { regex: /\b(gift card|carte cadeau|bitcoin|usdt|compte séquestre|anydesk|teamviewer)\b/i, label: "Paiement irréversible / prise de contrôle", pts: 4, axe: "finance" }
+        ];
+        for (const r of regles) {
+          if (r.regex.test(deconf)) {
+            alertes.push(r.label);
+            if (r.axe === "social") scoreSocial += r.pts;
+            if (r.axe === "finance") scoreFinance += r.pts;
+          }
+        }
+
+        const urlAudit = auditerUrls(deconf);
+        const scoreUrls = urlAudit.score;
+        if (urlAudit.details.length) alertes.push("URLs : " + urlAudit.details.join(" ; "));
+
+        const ibanMatches = [...new Set((deconf.match(/\b[A-Z]{2}[0-9]{2}[A-Z0-9\s]{11,34}\b/gi) || []).map(x => x.replace(/\s+/g, "").toUpperCase()))];
+        const ibansChecked = ibanMatches.map(ib => validerIbanMod97(ib));
+        for (const chk of ibansChecked) {
+          if (!chk.valide) { alertes.push(`IBAN invalide (${chk.iban})`); scoreFinance += 3; }
+          else { alertes.push(`IBAN valide (${chk.iban})`); scoreFinance += 1; }
+        }
+
+        const bceList = extraireEtValiderBce(deconf);
+        for (const b of bceList) { if (!b.valide) { alertes.push(`BCE invalide (${b.raw})`); scoreFinance += 2; } }
+
+        const bics = extraireBic(deconf);
+        const phones = extraireTelephones(deconf);
+
+        if (options.rawEml) {
+          const eml = auditerHeadersEml(options.rawEml);
+          scoreAuth += eml.score;
+          if (eml.flags.length) alertes.push("EML : " + eml.flags.join(" ; "));
+        }
+        if (options.dnsCheck && urlAudit.hosts.length) {
+          const dns = await verifierDomainesLive(urlAudit.hosts);
+          alertes.push("DNS live : " + dns.join(" ; "));
+        }
+
+        const scoreTotal = scoreSocial + scoreUrls + scoreFinance + scoreAuth;
+        let niveau = "ok", titre = "Aucun signal critique détecté";
+        if (scoreTotal >= 8 || scoreAuth >= 4 || scoreFinance >= 6) { niveau = "danger"; titre = "Risque élevé d'arnaque / usurpation"; }
+        else if (scoreTotal >= 2) { niveau = "warn"; titre = "Vigilance renforcée recommandée"; }
+
+        return {
+          niveau, score: scoreTotal, titre, details: alertes,
+          axes: { social: scoreSocial, urls: scoreUrls, finance: scoreFinance, auth: scoreAuth },
+          artifacts: { hosts: urlAudit.hosts, ibans: ibansChecked, bces: bceList, bics, phones }
+        };
+      }
+      async function extraireTexteImage(file, onProgress) {
+        if (!window.Tesseract) throw new Error("Module OCR non chargé.");
+        const worker = await Tesseract.createWorker("fra", 1, {
+          logger: (m) => { if (onProgress && m.status === "recognizing text") onProgress(`OCR : ${Math.round((m.progress || 0) * 100)}%`); }
+        });
+        try { const { data } = await worker.recognize(file); return (data?.text || "").trim(); }
+        finally { await worker.terminate(); }
+      }
+
+      async function extraireTextePdf(file, onProgress, ocrFallback = true) {
+        if (!window.pdfjsLib) throw new Error("Module PDF non chargé.");
+        const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        const maxPages = Math.min(pdf.numPages, 15);
+        let out = "";
+        for (let i = 1; i <= maxPages; i++) {
+          if (onProgress) onProgress(`PDF page ${i}/${maxPages}`);
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          out += content.items.map(it => it.str).join(" ") + "\n";
+        }
+        out = out.trim();
+        if (!out && ocrFallback && window.Tesseract) {
+          if (onProgress) onProgress("PDF scanné : OCR page 1...");
+          const page = await pdf.getPage(1);
+          const viewport = page.getViewport({ scale: 1.5 });
+          const canvas = document.createElement("canvas");
+          canvas.width = viewport.width; canvas.height = viewport.height;
+          await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+          const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
+          if (blob) out = await extraireTexteImage(blob, onProgress);
+        }
+        return out;
+      }
+
+      function stripXml(xml) { return xml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); }
+
+      async function extraireArchiveOuOffice(file, onProgress) {
+        if (!window.JSZip) throw new Error("Module JSZip non chargé.");
+        if (onProgress) onProgress("Lecture archive/bureautique...");
+        const zip = await JSZip.loadAsync(await file.arrayBuffer());
+        const nom = file.name.toLowerCase();
+        const entriesZip = Object.keys(zip.files).filter(k => !zip.files[k].dir);
+        const chunks = [];
+        if (nom.endsWith(".docx")) {
+          const doc = zip.file("word/document.xml");
+          if (doc) chunks.push(stripXml(await doc.async("text")));
+        } else if (nom.endsWith(".xlsx")) {
+          for (const k of entriesZip.filter(x => x.startsWith("xl/sharedStrings") || x.startsWith("xl/worksheets/"))) chunks.push(stripXml(await zip.file(k).async("text")));
+        } else {
+          const dangereux = entriesZip.filter(e => /\.(exe|scr|bat|cmd|vbs|js|jse|ps1|hta|iso|img|lnk)$/i.test(e));
+          chunks.push("Archive : " + entriesZip.slice(0, 30).join(", "));
+          if (dangereux.length) chunks.push("EXÉCUTABLES SUSPECTS : " + dangereux.join(", "));
+          for (const e of entriesZip.filter(x => /\.(txt|csv|json|eml|html?|xml)$/i.test(x)).slice(0, 5)) {
+            chunks.push(`\n--- ${e} ---\n` + (await zip.file(e).async("text")).slice(0, 4000));
+          }
+        }
+        return chunks.join("\n").slice(0, 20000);
+      }
+
+      function extraireEml(raw, decodeMime = true) {
+        const parties = raw.split(/\r?\n\r?\n/);
+        const headers = parties[0] || "";
+        const sujet = (headers.match(/^Subject:\s*(.*)$/mi) || [])[1]?.trim() || "";
+        const de = (headers.match(/^From:\s*(.*)$/mi) || [])[1]?.trim() || "";
+        let corps = parties.slice(1).join("\n\n");
+        if (decodeMime) {
+          if (/Content-Transfer-Encoding:\s*quoted-printable/i.test(raw)) corps = decodeQuotedPrintable(corps);
+          if (/Content-Transfer-Encoding:\s*base64/i.test(raw)) corps = decodeBase64Utf8(corps);
+          if (/<html[\s>]/i.test(corps)) corps = stripHtml(corps);
+        }
+        return { texte: `De: ${de}\nSujet: ${sujet}\n\n${corps.slice(0, 20000)}`.trim(), rawEml: raw };
+      }
+
+      const inputTexte = document.getElementById("input-texte");
+      const fileInput = document.getElementById("file-input");
+      const dropZone = document.getElementById("drop-zone");
+      const apercuCaptures = document.getElementById("apercu-captures");
+      const liste = document.getElementById("liste-fichiers");
+      const inputCapture = document.getElementById("input-capture");
+      const optOcrPdf = document.getElementById("opt-ocr-pdf");
+      const optMimeDecode = document.getElementById("opt-mime-decode");
+      const optDnsCheck = document.getElementById("opt-dns-check");
+      const btnColler = document.getElementById("btn-coller");
+      const btnVerifier = document.getElementById("btn-verifier");
+      const btnExporterJson = document.getElementById("btn-exporter-json");
+      const btnExporterCsv = document.getElementById("btn-exporter-csv");
+      const btnVider = document.getElementById("btn-vider");
+      const statusBox = document.getElementById("status-box");
+      const progWrap = document.getElementById("progress-wrap");
+      const progBar = document.getElementById("progress-bar");
+      const resPrincipal = document.getElementById("resultat-principal");
+      const corrBox = document.getElementById("corr-box");
+      const tableWrap = document.getElementById("table-wrap");
+      const tableBody = document.querySelector("#table-audit tbody");
+      const resLog = document.getElementById("resultat-log");
+
+      let entries = [];
+      let capturesOcr = [];
+      let dernierRapport = [];
+
+      function isImageFile(file) { return file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(file.name); }
+      function setProgress(pct) { progWrap.style.display = "block"; progBar.style.width = `${Math.max(0, Math.min(100, pct))}%`; }
+
+      function rendreCapturesOcr() {
+        apercuCaptures.innerHTML = "";
+        capturesOcr.forEach((c, idx) => {
+          const card = document.createElement("div"); card.className = "preview-card";
+          const img = document.createElement("img"); img.src = c.url; img.alt = c.name; img.onclick = () => ouvrirLightbox(c.url);
+          const meta = document.createElement("div"); meta.className = "preview-meta";
+          const name = document.createElement("span"); name.className = "preview-name"; name.textContent = c.name;
+          const del = document.createElement("button"); del.type = "button"; del.className = "remove-btn"; del.textContent = "×";
+          del.onclick = () => { URL.revokeObjectURL(c.url); capturesOcr.splice(idx, 1); rendreCapturesOcr(); };
+          meta.appendChild(name); meta.appendChild(del); card.appendChild(img); card.appendChild(meta); apercuCaptures.appendChild(card);
+        });
+      }
+
+      function ajouterFichiers(fileList) {
+        for (const f of Array.from(fileList || [])) {
+          const img = isImageFile(f);
+          entries.push({ file: f, url: img ? URL.createObjectURL(f) : null, isImage: img });
+        }
+        rendreListe();
+      }
+
+      function rendreListe() {
+        liste.innerHTML = "";
+        entries.forEach((entry, idx) => {
+          const f = entry.file;
+          const li = document.createElement("li");
+          const left = document.createElement("div"); left.className = "file-left";
+          if (entry.isImage && entry.url) {
+            const thumb = document.createElement("img"); thumb.src = entry.url; thumb.alt = f.name; thumb.className = "file-thumb"; thumb.onclick = () => ouvrirLightbox(entry.url);
+            left.appendChild(thumb);
+          }
+          const span = document.createElement("span"); span.className = "file-name"; span.textContent = `${f.name} (${(f.size / 1024).toFixed(1)} Ko)`;
+          left.appendChild(span);
+          const sup = document.createElement("button"); sup.type = "button"; sup.className = "remove-btn"; sup.textContent = "×";
+          sup.onclick = () => { if (entry.url) URL.revokeObjectURL(entry.url); entries.splice(idx, 1); rendreListe(); };
+          li.appendChild(left); li.appendChild(sup); liste.appendChild(li);
+        });
+      }
+
+      async function lireFichier(file, onProgress) {
+        const nom = file.name.toLowerCase();
+        if (nom.endsWith(".eml")) { const p = extraireEml(await file.text(), optMimeDecode.checked); return { source: file.name, type: "email", texte: p.texte, rawEml: p.rawEml }; }
+        if (/\.(zip|docx|xlsx)$/i.test(nom)) return { source: file.name, type: "archive-office", texte: await extraireArchiveOuOffice(file, onProgress) };
+        if (/\.(html?|txt|csv|json)$/i.test(nom)) { let txt = await file.text(); if (/\.html?$/i.test(nom) && optMimeDecode.checked) txt = stripHtml(txt); return { source: file.name, type: "texte", texte: txt.slice(0, 20000) }; }
+        if (nom.endsWith(".pdf")) return { source: file.name, type: "pdf", texte: (await extraireTextePdf(file, onProgress, optOcrPdf.checked)).slice(0, 20000) };
+        if (isImageFile(file)) return { source: file.name, type: "image-ocr", texte: (await extraireTexteImage(file, onProgress)).slice(0, 15000) };
+        return { source: file.name, type: file.type || "binaire", texte: "" };
+      }
+
+      async function lancerAuditUnifie() {
+        const sources = [];
+        if (inputTexte.value.trim()) sources.push({ source: "Texte / lien collé", type: "texte-manuel", texte: inputTexte.value });
+        for (const e of entries) sources.push({ file: e.file, source: e.file.name });
+        if (!sources.length) return;
+
+        btnVerifier.disabled = true; statusBox.style.display = "block"; tableBody.innerHTML = ""; dernierRapport = [];
+        const logs = [], tousIbans = new Set(), tousHosts = new Set();
+
+        for (let i = 0; i < sources.length; i++) {
+          const s = sources[i]; setProgress(Math.round((i / sources.length) * 100));
+          statusBox.textContent = `Audit (${i + 1}/${sources.length}) : ${s.source}...`;
+          try {
+            const item = s.file ? await lireFichier(s.file, (m) => { statusBox.textContent = `(${i + 1}/${sources.length}) ${s.source} — ${m}`; }) : s;
+            const audit = await auditerContenu(item.texte, { rawEml: item.rawEml, dnsCheck: optDnsCheck.checked });
+            dernierRapport.push({ source: item.source, type: item.type, audit });
+            (audit.artifacts?.ibans || []).forEach(x => tousIbans.add(x.iban));
+            (audit.artifacts?.hosts || []).forEach(h => tousHosts.add(h));
+
+            const tr = document.createElement("tr");
+            const tdSource = document.createElement("td"); tdSource.textContent = item.source;
+            const tdVerdict = document.createElement("td"); const strongV = document.createElement("strong"); strongV.textContent = audit.titre; tdVerdict.appendChild(strongV);
+            const tdScore = document.createElement("td"); tdScore.textContent = String(audit.score);
+            const tdIban = document.createElement("td"); tdIban.textContent = (audit.artifacts?.ibans || []).map(x => x.iban).join(", ") || "-";
+            const tdHosts = document.createElement("td"); tdHosts.textContent = (audit.artifacts?.hosts || []).join(", ") || "-";
+            const tdAlerts = document.createElement("td"); tdAlerts.textContent = audit.details.slice(0, 2).join(" ; ") || "-";
+            tr.append(tdSource, tdVerdict, tdScore, tdIban, tdHosts, tdAlerts);
+            tableBody.appendChild(tr);
+
+            logs.push(`• ${item.source} [${audit.titre} | Score ${audit.score}] → ${audit.details.join(" | ")}`);
+          } catch (err) {
+            dernierRapport.push({ source: s.source, erreur: err.message || String(err) });
+            logs.push(`• ${s.source} [Erreur] ${err.message || err}`);
+          }
+        }
+
+        const valides = dernierRapport.filter(r => r.audit);
+        const maxAudit = valides.reduce((best, cur) => (!best || cur.audit.score > best.score ? cur.audit : best), null);
+        if (maxAudit) {
+          const art = maxAudit.artifacts || {};
+          resPrincipal.className = "result-box " + maxAudit.niveau;
+          resPrincipal.innerHTML = `
+            <div class="score-row"><strong>Synthèse globale : ${escapeHtml(maxAudit.titre)}</strong><span class="pill">Score max : ${escapeHtml(maxAudit.score)} (${valides.length} source${valides.length > 1 ? "s" : ""})</span></div>
+            <div class="sub-grid">
+              <div class="sub-card">Social : <strong>${escapeHtml(maxAudit.axes.social)}</strong></div>
+              <div class="sub-card">URLs : <strong>${escapeHtml(maxAudit.axes.urls)}</strong></div>
+              <div class="sub-card">Finance : <strong>${escapeHtml(maxAudit.axes.finance)}</strong></div>
+              <div class="sub-card">Auth/Unicode : <strong>${escapeHtml(maxAudit.axes.auth)}</strong></div>
+            </div>
+            <div class="artifact-box"><strong>Artefacts détectés (source la plus risquée)</strong><ul>
+              <li>IBAN : ${escapeHtml((art.ibans || []).map(x => `${x.iban} (${x.valide ? "OK" : "INVALIDE"})`).join(", ") || "aucun")}</li>
+              <li>BCE : ${escapeHtml((art.bces || []).map(b => `${b.raw} (${b.valide ? "OK" : "INVALIDE"})`).join(", ") || "aucun")}</li>
+              <li>BIC : ${escapeHtml((art.bics || []).join(", ") || "aucun")}</li>
+              <li>Téléphones : ${escapeHtml((art.phones || []).join(", ") || "aucun")}</li>
+              <li>Domaines : ${escapeHtml((art.hosts || []).join(", ") || "aucun")}</li>
+            </ul></div>`;
+          resPrincipal.style.display = "block";
+        }
+
+        const corr = [];
+        if (tousIbans.size > 1) corr.push(`${tousIbans.size} IBAN différents détectés : ${[...tousIbans].join(", ")}`);
+        if (tousHosts.size > 3) corr.push(`${tousHosts.size} domaines distincts détectés`);
+        if (corr.length) {
+          corrBox.innerHTML = `<strong>Contradictions / corrélation :</strong> ${escapeHtml(corr.join(" • "))}`;
+          corrBox.style.display = "block";
+        } else corrBox.style.display = "none";
+
+        setProgress(100); statusBox.style.display = "none"; btnVerifier.disabled = false;
+        tableWrap.style.display = valides.length > 1 || (valides.length === 1 && entries.length) ? "block" : "none";
+        resLog.textContent = logs.join("\n\n"); resLog.style.display = logs.length ? "block" : "none";
+      }
+
+      fileInput.addEventListener("change", (e) => { ajouterFichiers(e.target.files); e.target.value = ""; });
+      ["dragenter", "dragover"].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add("dragover"); }));
+      ["dragleave", "drop"].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove("dragover"); }));
+      dropZone.addEventListener("drop", e => ajouterFichiers(e.dataTransfer.files));
+
+      inputCapture.addEventListener("change", async (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        const url = URL.createObjectURL(file); capturesOcr.push({ name: file.name, url }); rendreCapturesOcr();
+        statusBox.style.display = "block"; statusBox.textContent = `OCR : ${file.name}...`; setProgress(20);
+        try {
+          const txt = await extraireTexteImage(file, (m) => { statusBox.textContent = m; const p = m.match(/(\d+)%/); if (p) setProgress(Number(p[1])); });
+          if (txt) inputTexte.value = inputTexte.value ? (inputTexte.value + "\n" + txt) : txt;
+          setProgress(100); statusBox.style.display = "none"; await lancerAuditUnifie();
+        } catch (err) { statusBox.textContent = `Erreur OCR : ${err.message || err}`; }
+        finally { e.target.value = ""; }
+      });
+
+      btnVerifier.addEventListener("click", lancerAuditUnifie);
+      btnColler.addEventListener("click", async () => {
+        try { const clip = await navigator.clipboard.readText(); if (clip) { inputTexte.value = clip; await lancerAuditUnifie(); } }
+        catch { statusBox.style.display = "block"; statusBox.textContent = "Presse-papiers inaccessible : collez manuellement puis cliquez sur Vérifier tout."; }
+      });
+
+      function telecharger(nom, contenu, mime) {
+        const blob = new Blob([contenu], { type: mime }); const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = nom; a.click(); URL.revokeObjectURL(url);
+      }
+      btnExporterJson.addEventListener("click", () => { if (!dernierRapport.length) return; telecharger("audit-anti-arnaque.json", JSON.stringify({ generatedAt: new Date().toISOString(), items: dernierRapport }, null, 2), "application/json"); });
+      btnExporterCsv.addEventListener("click", () => {
+        if (!dernierRapport.length) return;
+        const rows = [["source", "verdict", "score", "ibans", "domaines", "alertes"]];
+        for (const r of dernierRapport) { const a = r.audit || {}; rows.push([r.source, a.titre || r.erreur || "", a.score ?? "", (a.artifacts?.ibans || []).map(x => x.iban).join(" | "), (a.artifacts?.hosts || []).join(" | "), (a.details || []).join(" | ")]); }
+        telecharger("audit-anti-arnaque.csv", rows.map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n"), "text/csv;charset=utf-8");
+      });
+
+      btnVider.addEventListener("click", () => {
+        inputTexte.value = ""; fileInput.value = ""; inputCapture.value = "";
+        entries.forEach(e => { if (e.url) URL.revokeObjectURL(e.url); }); capturesOcr.forEach(c => { if (c.url) URL.revokeObjectURL(c.url); });
+        entries = []; capturesOcr = []; dernierRapport = []; rendreCapturesOcr(); rendreListe(); fermerLightbox();
+        statusBox.style.display = "none"; progWrap.style.display = "none"; resPrincipal.style.display = "none";
+        corrBox.style.display = "none"; tableWrap.style.display = "none"; tableBody.innerHTML = ""; resLog.style.display = "none"; resLog.textContent = "";
+      });
+
+      if (sharedUrl) { inputTexte.value = sharedUrl; lancerAuditUnifie(); }
+    })();
+  </script>
+</body>
+</html>
